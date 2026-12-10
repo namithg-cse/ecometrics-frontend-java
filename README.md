@@ -209,6 +209,6 @@ src/main/java/com/ecometrics/desktop/
 
 ## Hosting and sharing
 
-This repository is public so teammates can clone the source. The Java Swing app is run on each teammate's computer; it is not deployed as a website. Each computer must be able to reach the existing backend and Better Auth service. If the team needs to use one shared online backend, that backend and its MongoDB database must be hosted separately and the desktop app's service URLs configured to point to them.
+This repository is public so that anyone can clone the source. The Java Swing app is run on each teammate's computer; it is not deployed as a website. Each computer must be able to reach the existing backend and Better Auth service. If the team needs to use one shared online backend, that backend and its MongoDB database must be hosted separately and the desktop app's service URLs configured to point to them.
 
 Emissions are estimates based on the original project's approximate factors, intended for awareness rather than formal carbon accounting.
