@@ -31,7 +31,7 @@ Accounts and passwords still belong to the original Next.js app using Better Aut
 
 Sign in at `http://localhost:3000/login`, then return to the Java app at `http://localhost:8080` and reload it before loading or saving history. Use `localhost` consistently for both apps. If history says you are not logged in, sign in again through the original page and reload the Java app.
 
-## What teammates need to install
+## What to install
 
 - **JDK 21** (Vaadin 25 requires Java 21 or later)
 - **Maven 3.8 or later**
