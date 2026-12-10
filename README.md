@@ -40,7 +40,7 @@ The existing backend still owns the emission factors, calculation logic, MongoDB
 - **Node.js 20.9 or later** with npm, for the existing FSD-Lab Next.js app and backend
 - **MongoDB Community Server**, or access to an existing MongoDB database
 
-The Swing UI is included in the JDK. Teammates do **not** need Vaadin, Spring Boot, JavaFX, or a browser to run this desktop frontend.
+The Swing UI is included in the JDK, so teammates do not need a separate UI framework or browser to run this desktop frontend.
 
 ### Windows installers
 
