@@ -32,7 +32,7 @@ The existing backend still owns the emission factors, calculation logic, MongoDB
 - Save, list, and delete monthly assessments in the original MongoDB-backed API
 - Export loaded history to CSV
 
-## What teammates need to install
+## What to install
 
 - **JDK 21**
 - **Maven 3.8 or later**
