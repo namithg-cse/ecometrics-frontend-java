@@ -1,57 +1,56 @@
-# Ecometrics Java Frontend
+# Ecometrics Java Swing Desktop App
 
-This repository contains a separate Java web frontend for the Ecometrics project. It was created from the original [`owoist/FSD-Lab`](https://github.com/owoist/FSD-Lab) project as an independent implementation. **The original FSD-Lab repository and its backend were not changed.**
+This repository contains the **Java desktop frontend** for the Ecometrics Full Stack Development project. It follows the Java AAT architecture:
 
-## What changed from the original project
+```text
+Java Swing desktop application → REST API → existing Express backend → existing MongoDB
+```
 
-The original browser interface is built with Next.js, React, and TypeScript/TSX. This copy rebuilds the user interface with **Java, Vaadin Flow, and Spring Boot**. It is a rewrite of the frontend experience, not a line-by-line conversion: React pages and components become Java classes and Vaadin components.
+It is a desktop application, not a website. The UI is written in Java Swing. It calls the original project's REST API and does not replace or modify the existing backend or database.
 
-The Java app has its own local web server at `http://localhost:8080`. It calls the existing Express API, normally at `http://localhost:4000`:
+Original project: [owoist/FSD-Lab](https://github.com/owoist/FSD-Lab)
 
-- `POST /api/calculate` calculates the monthly footprint and returns its category breakdown and recommendations.
-- `GET /api/benchmarks` returns the comparison data.
-- `GET`, `POST`, and `DELETE /api/footprints` load, save, and delete a signed-in user's saved months.
+## What was changed
 
-The calculation rules, emission factors, benchmark data, MongoDB storage, and API remain in the original FSD-Lab backend. This Java repository does not contain a replacement backend or database.
+The original frontend is a Next.js, React, TypeScript/TSX web app. This repository rebuilds the frontend as a standalone Java Swing desktop application. It does not mechanically translate TSX; Swing screens and controls provide the same main workflows while the existing Express REST API continues to calculate and store data.
 
-## Features in this Java frontend
+The desktop app calls these existing services:
 
-- Ecometrics landing page
-- Monthly activity form for electricity, diet, car, motorbike, bus, train, flights, LPG, and household waste
-- Result total, category breakdown, and reduction recommendations
-- India, World, and USA benchmark display loaded from the existing API
-- Save an assessment for a selected month
-- Load and delete saved assessments
-- Export saved assessments to CSV
-- Links to the original login and sign-up page
+- `POST http://localhost:4000/api/calculate` — calculate emissions and recommendations
+- `GET http://localhost:4000/api/benchmarks` — load benchmark data
+- `GET`, `POST`, and `DELETE http://localhost:4000/api/footprints` — load, save, and delete a signed-in user's monthly assessments
+- `POST http://localhost:3000/api/auth/sign-in/email` and `/sign-up/email` — sign in or create an account through the existing Better Auth service
 
-## How login works
+The existing backend still owns the emission factors, calculation logic, MongoDB data, and API. The desktop app uses Java's built-in `HttpClient` to make REST calls. Jackson is used to read and write JSON.
 
-Accounts and passwords still belong to the original Next.js app using Better Auth. This Java app does not create accounts or manage passwords. The existing backend checks the browser's Better Auth session by asking the Next.js service who owns the session cookie. For that reason, keep the original Next.js service running when using saved history.
+## Features
 
-Sign in at `http://localhost:3000/login`, then return to the Java app at `http://localhost:8080` and reload it before loading or saving history. Use `localhost` consistently for both apps. If history says you are not logged in, sign in again through the original page and reload the Java app.
+- Monthly input form for electricity, diet, car, motorbike, bus, train, flights, LPG, and household waste
+- Footprint total, category breakdown, and reduction recommendations
+- India, World, and USA benchmark display
+- Create an account or sign in from the desktop app
+- Save, list, and delete monthly assessments in the original MongoDB-backed API
+- Export loaded history to CSV
 
 ## What teammates need to install
 
-- **JDK 21** (Vaadin 25 requires Java 21 or later)
+- **JDK 21**
 - **Maven 3.8 or later**
-- **Node.js 24 and npm** for the existing FSD-Lab services and Vaadin's frontend build
-- **MongoDB Community Server** running locally, or an accessible MongoDB database
-- Git, to clone the two repositories
+- **Git**
+- **Node.js 20.9 or later** with npm, for the existing FSD-Lab Next.js app and backend
+- **MongoDB Community Server**, or access to an existing MongoDB database
 
-The original FSD-Lab setup also documents its environment variables and database setup. Follow that README for `backend/.env`, `frontend/.env.local`, and the first-time Better Auth database migration.
+The Swing UI is included in the JDK. Teammates do **not** need Vaadin, Spring Boot, JavaFX, or a browser to run this desktop frontend.
 
-### Windows installation links
+### Windows installers
 
-Install these before following the Windows run steps:
+- [Git for Windows](https://git-scm.com/download/win)
+- [JDK 21 — Eclipse Temurin](https://adoptium.net/temurin/releases/?version=21): choose the Windows JDK `.msi` installer.
+- [Node.js LTS](https://nodejs.org/en/download/): choose the Windows `.msi` installer; npm is included.
+- [Apache Maven installation guide](https://maven.apache.org/install.html): download the binary `.zip`, extract it, and add its `bin` folder to Windows `Path`. Reopen PowerShell afterwards.
+- [MongoDB Community for Windows](https://www.mongodb.com/docs/manual/administration/install-community-windows/): install it as a Windows service. MongoDB Compass is optional.
 
-1. **Git for Windows:** [git-scm.com/download/win](https://git-scm.com/download/win)
-2. **JDK 21:** [Eclipse Temurin 21 for Windows](https://adoptium.net/temurin/releases/?version=21). Choose the JDK `.msi` installer for your computer (most Windows laptops use x64). Keep the option to add Java to `PATH` enabled if offered.
-3. **Node.js 24 LTS:** [nodejs.org/download](https://nodejs.org/en/download/). Choose the Windows `.msi` installer; it includes npm.
-4. **Apache Maven:** [official Maven installation guide](https://maven.apache.org/install.html). Download the binary `.zip`, extract it (for example to `C:\Program Files\Apache\Maven`), then add the extracted `bin` folder to Windows `Path` using **Edit the system environment variables → Environment Variables → Path → New**. Restart PowerShell after changing `Path`.
-5. **MongoDB Community Server:** [official Windows installation guide](https://www.mongodb.com/docs/manual/administration/install-community-windows/). In the installer, choose to install MongoDB as a Windows service so it can run in the background. MongoDB Compass is optional; it is only a visual tool for looking at the database.
-
-Open a new PowerShell window and confirm the tools are available:
+Open a new PowerShell window and check that these commands work:
 
 ```powershell
 java -version
@@ -61,57 +60,39 @@ npm -v
 git --version
 ```
 
-You should see Java 21, Maven, and Node 24. Vaadin 25's supported technology list requires Java 21 or later and lists Node.js 24 for its frontend build; the original Node backend also runs on this Node installation. See the [Vaadin compatibility guide](https://vaadin.com/docs/latest/compatibility).
+### macOS installers
 
-## Run both projects locally on a Mac
-
-### 1. Clone both repositories
-
-In Terminal, choose a folder for the projects and run:
+Install JDK 21, Maven, Node.js LTS, MongoDB Community Server, and Git. If you use Homebrew, Java and Maven can be installed with:
 
 ```sh
-git clone https://github.com/namithg-cse/ecometrics-frontend-java.git
-git clone https://github.com/owoist/FSD-Lab.git
+brew install --cask temurin@21
+brew install maven
 ```
 
-### 2. Configure and start the original Ecometrics services
+Install Node.js LTS from [nodejs.org](https://nodejs.org/en/download/) and MongoDB Community Server using the [official macOS guide](https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-os-x/).
 
-Start MongoDB. Configure the environment files as described by the original FSD-Lab README. From inside the `FSD-Lab` folder, install its Node dependencies if needed and start its API and Next.js app:
+Check the tools in a new Terminal window:
 
 ```sh
-npm run install:all
-npm run dev
+java -version
+mvn -v
+node -v
+npm -v
+git --version
 ```
 
-Keep this Terminal window open. The API should be at `http://localhost:4000`, and the existing login app at `http://localhost:3000`.
+## Run locally on Windows
 
-### 3. Start the Java frontend
-
-Open a second Terminal window and run:
-
-```sh
-cd ecometrics-frontend-java
-mvn spring-boot:run
-```
-
-The first Maven run downloads Java dependencies and may take a few minutes. Keep this window open too. Open `http://localhost:8080` in your browser.
-
-### 4. Use the app
-
-Calculate a footprint without logging in. To save or view history, open `http://localhost:3000/login`, sign in, return to `http://localhost:8080`, and reload the Java app.
-
-## Run both projects locally on Windows
-
-These commands are for **PowerShell**. Install the tools above first. In a folder where you keep projects, clone both public repositories:
+Use **PowerShell**. Clone the two public repositories into the same parent folder:
 
 ```powershell
 git clone https://github.com/namithg-cse/ecometrics-frontend-java.git
 git clone https://github.com/owoist/FSD-Lab.git
 ```
 
-### 1. Configure the original FSD-Lab environment files
+### 1. Set up the existing FSD-Lab backend and login service
 
-In PowerShell, enter the original project and copy its example environment files:
+Install and start MongoDB. During MongoDB installation, enable its Windows service. Then configure the existing project's environment files:
 
 ```powershell
 cd .\FSD-Lab
@@ -119,7 +100,7 @@ Copy-Item .\backend\.env.example .\backend\.env
 Copy-Item .\frontend\.env.example .\frontend\.env.local
 ```
 
-Open `backend/.env` and make sure it contains:
+Set `backend/.env` to:
 
 ```env
 PORT=4000
@@ -127,25 +108,27 @@ MONGODB_URI=mongodb://localhost:27017/ecometrics
 FRONTEND_URL=http://localhost:3000
 ```
 
-Open `frontend/.env.local` and set:
+Set `frontend/.env.local` to:
 
 ```env
-BETTER_AUTH_SECRET=put-a-long-random-secret-here
+BETTER_AUTH_SECRET=your-private-random-secret
 BETTER_AUTH_URL=http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:4000
 ```
 
-Replace the secret with a private random value. For example, in PowerShell run `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` and paste the printed value after `BETTER_AUTH_SECRET=`. Keep `.env` and `.env.local` on your computer; do not upload them to GitHub.
+Generate a private secret in PowerShell with this command, then paste the output in place of `your-private-random-secret`:
 
-### 2. Start MongoDB and the original services
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
 
-If MongoDB was installed as a service, open the Windows **Services** app and start **MongoDB Server** if it is not already running. Back in PowerShell, from the `FSD-Lab` folder, install the project dependencies:
+Keep `.env` and `.env.local` on your computer. Do not commit them to GitHub. Install the original project's packages:
 
 ```powershell
 npm run install:all
 ```
 
-For the first run only, create the Better Auth tables:
+Create the Better Auth database tables once:
 
 ```powershell
 cd .\frontend
@@ -153,61 +136,79 @@ npx @better-auth/cli migrate
 cd ..
 ```
 
-Now start the original API and Next.js login app:
+Start the existing API and login service:
 
 ```powershell
 npm run dev
 ```
 
-Leave this PowerShell window open. The API runs at `http://localhost:4000`; login runs at `http://localhost:3000`.
+Leave this window open. The API runs at `http://localhost:4000` and Better Auth runs at `http://localhost:3000`.
 
-### 3. Start the Java frontend in a second PowerShell window
+### 2. Start the Swing desktop app
 
-Open another PowerShell window, go to the folder where you cloned both projects, then run:
+Open a second PowerShell window. From the folder containing both cloned repositories, run:
 
 ```powershell
 cd .\ecometrics-frontend-java
-mvn spring-boot:run
+mvn compile exec:java
 ```
 
-The first Maven run downloads the Java dependencies and may take a few minutes. Leave this window open and browse to `http://localhost:8080`.
+Maven downloads the Java dependencies the first time. The Ecometrics desktop window opens when the command finishes building and starts the app. Keep both PowerShell windows open while using it.
 
-Calculate without logging in. To save or view history, sign in at `http://localhost:3000/login`, then reload the Java app at `http://localhost:8080`.
+## Run locally on macOS
 
-### Windows troubleshooting
+Clone both public repositories into the same parent folder:
 
-- If PowerShell says `java` or `mvn` is not recognized, reopen PowerShell after installing Java/Maven and adding Maven's `bin` folder to `Path`.
-- If MongoDB does not connect, open **Services**, start **MongoDB Server**, then check that `MONGODB_URI` in `backend/.env` uses `mongodb://localhost:27017/ecometrics`.
-- Keep the browser addresses on `localhost` for all three apps (`3000`, `4000`, and `8080`); do not switch some to `127.0.0.1`.
-- If footprint history reports that you are not logged in, sign in at `localhost:3000/login` and reload the Java app.
+```sh
+git clone https://github.com/namithg-cse/ecometrics-frontend-java.git
+git clone https://github.com/owoist/FSD-Lab.git
+```
+
+Start MongoDB, then configure the original FSD-Lab `backend/.env` and `frontend/.env.local` as shown in the Windows setup above. In Terminal 1, from `FSD-Lab`, install dependencies and start the original services:
+
+```sh
+npm run install:all
+cd frontend && npx @better-auth/cli migrate && cd ..
+npm run dev
+```
+
+Keep Terminal 1 open. In Terminal 2, from the folder where you cloned the two repositories, run:
+
+```sh
+cd ecometrics-frontend-java
+mvn compile exec:java
+```
+
+## Using the desktop app
+
+1. Enter monthly activity and select **Calculate footprint**. Calculation and benchmark requests use the existing REST API.
+2. Choose **Sign in / Create account** in the app header to use the original Better Auth service.
+3. Save an assessment for the selected `YYYY-MM` month. Use the Saved history tab to refresh, delete, or export saved records.
+
+Keep using `localhost` for the local services. The desktop app defaults to `http://localhost:4000` for the API and `http://localhost:3000/api/auth` for Better Auth.
 
 ## Configuration
 
-The Java frontend defaults to the original local service addresses. Override them with environment variables if needed:
-
-```sh
-ECOMETRICS_API_URL=http://localhost:4000
-ECOMETRICS_LOGIN_URL=http://localhost:3000/login
-```
-
-The Java server listens on port `8080` by default. The API and login URLs are configured in `src/main/resources/application.properties`.
-
-## Project files
+Override the service URLs with environment variables if needed:
 
 ```text
-pom.xml                                      Maven dependencies and Java/Vaadin versions
-src/main/java/com/ecometrics/frontend/
-  EcometricsApplication.java                 Spring Boot entry point
-  MainView.java                              Java UI and page interactions
-  ApiClient.java                             Calls the existing Express API
-src/main/frontend/themes/ecometrics/
-  styles.css                                 Java app theme
-src/main/resources/application.properties   Local service addresses and web port
+ECOMETRICS_API_URL=http://localhost:4000
+ECOMETRICS_AUTH_URL=http://localhost:3000/api/auth
 ```
 
-## Notes
+The existing backend's `FRONTEND_URL` must point to the Next.js/Better Auth service because its protected footprint routes use that service to validate the session cookie. No backend code change is required.
 
-- The Java app and original Next.js app are separate local servers. Run both, plus the original API and MongoDB, to use the complete experience.
-- The Java source does not include TypeScript or TSX files. Vaadin still generates the browser assets needed to display the web interface.
-- Emissions are estimates based on the original project's approximate factors; they are intended for awareness, not formal carbon accounting.
-- Vaadin version and Java requirements: [Vaadin compatibility guide](https://vaadin.com/docs/latest/compatibility).
+## Project structure
+
+```text
+pom.xml
+src/main/java/com/ecometrics/desktop/
+  EcometricsDesktopApp.java   Swing window, forms, tabs, and actions
+  ApiClient.java              REST and Better Auth HTTP client
+```
+
+## Hosting and sharing
+
+This repository is public so teammates can clone the source. The Java Swing app is run on each teammate's computer; it is not deployed as a website. Each computer must be able to reach the existing backend and Better Auth service. If the team needs to use one shared online backend, that backend and its MongoDB database must be hosted separately and the desktop app's service URLs configured to point to them.
+
+Emissions are estimates based on the original project's approximate factors, intended for awareness rather than formal carbon accounting.
